@@ -1,0 +1,47 @@
+name: 'SEO Gate Quality Check'
+description: 'Runs zero-dependency static HTML SEO/Schema/Sitemap audit and lychee broken link checker.'
+inputs:
+  dist-dir:
+    default: 'dist'
+  config:
+    default: 'seo-gate.config.json'
+  site-url:
+    default: ''
+  strict:
+    default: 'false'
+  check-links:
+    default: 'true'
+  check-external-links:
+    default: 'false'
+  fail-on-error:
+    default: 'true'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run seo-gate static audit
+      shell: bash
+      run: |
+        ARGS=(--dir "${{ inputs.dist-dir }}")
+        if [ -n "${{ inputs.config }}" ] && [ -f "${{ inputs.config }}" ]; then
+          ARGS+=(--config "${{ inputs.config }}")
+        fi
+        if [ -n "${{ inputs.site-url }}" ]; then
+          ARGS+=(--site "${{ inputs.site-url }}")
+        fi
+        if [ "${{ inputs.strict }}" = "true" ]; then
+          ARGS+=(--strict)
+        fi
+        node "${{ github.action_path }}/bin/seo-gate.mjs" "${ARGS[@]}"
+
+    - name: Check internal links with lychee
+      if: ${{ inputs.check-links == 'true' }}
+      uses: lycheeverse/lychee-action@v2
+      with:
+        args: >-
+          --verbose
+          --no-progress
+          --root-dir "${{ github.workspace }}/${{ inputs.dist-dir }}"
+          ${{ inputs.check-external-links == 'true' && '--max-redirects 5' || '--offline' }}
+          "${{ inputs.dist-dir }}"
+        fail: ${{ inputs.fail-on-error }}

@@ -1,0 +1,16 @@
+{
+  "siteUrl": "https://example.com",
+  "distDir": "dist",
+  "trailingSlash": "always",
+  "requireRobotsTxt": true,
+  "requireSitemap": true,
+  "titleMin": 20,
+  "titleMax": 70,
+  "descriptionMin": 50,
+  "descriptionMax": 170,
+  "minWords": 40,
+  "ignorePaths": ["/404.html", "/404/", "/admin/", "/admin/index.html"],
+  "noindexPaths": ["/embed/", "/admin/"],
+  "ignoreLinkPrefixes": ["/api/", "/og/", "/uploads/", "/_astro/", "/_next/"],
+  "thinContentIgnorePaths": ["/embed/", "/verify/", "/404/"]
+}
