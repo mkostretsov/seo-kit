@@ -1,0 +1,20 @@
+name: Weekly Live SEO Monitor
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 7 * * 1'
+
+jobs:
+  live-seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Live HTTP SEO Audit
+        uses: mkostretsov/seo-kit@main
+        with:
+          mode: live
+          config: seo-gate.config.json

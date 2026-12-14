@@ -1,6 +1,8 @@
-name: 'SEO Gate Quality Check'
-description: 'Runs zero-dependency static HTML SEO/Schema/Sitemap audit and lychee broken link checker.'
+name: 'SEO Gate Quality Check v2'
+description: 'Static HTML SEO/GEO/Schema audit, live HTTP monitor, lychee links and optional Lighthouse CI.'
 inputs:
+  mode:
+    default: 'static'
   dist-dir:
     default: 'dist'
   config:
@@ -13,6 +15,12 @@ inputs:
     default: 'true'
   check-external-links:
     default: 'false'
+  lychee-exclude:
+    default: ''
+  run-lighthouse:
+    default: 'false'
+  lighthouserc:
+    default: ''
   fail-on-error:
     default: 'true'
 
@@ -20,28 +28,41 @@ runs:
   using: 'composite'
   steps:
     - name: Run seo-gate static audit
+      if: ${{ inputs.mode == 'static' || inputs.mode == 'both' }}
       shell: bash
       run: |
         ARGS=(--dir "${{ inputs.dist-dir }}")
-        if [ -n "${{ inputs.config }}" ] && [ -f "${{ inputs.config }}" ]; then
-          ARGS+=(--config "${{ inputs.config }}")
-        fi
-        if [ -n "${{ inputs.site-url }}" ]; then
-          ARGS+=(--site "${{ inputs.site-url }}")
-        fi
-        if [ "${{ inputs.strict }}" = "true" ]; then
-          ARGS+=(--strict)
-        fi
+        if [ -n "${{ inputs.config }}" ] && [ -f "${{ inputs.config }}" ]; then ARGS+=(--config "${{ inputs.config }}"); fi
+        if [ -n "${{ inputs.site-url }}" ]; then ARGS+=(--site "${{ inputs.site-url }}"); fi
+        if [ "${{ inputs.strict }}" = "true" ]; then ARGS+=(--strict); fi
         node "${{ github.action_path }}/bin/seo-gate.mjs" "${ARGS[@]}"
 
     - name: Check internal links with lychee
-      if: ${{ inputs.check-links == 'true' }}
+      if: ${{ (inputs.mode == 'static' || inputs.mode == 'both') && inputs.check-links == 'true' }}
       uses: lycheeverse/lychee-action@v2
       with:
         args: >-
-          --verbose
-          --no-progress
+          --verbose --no-progress
           --root-dir "${{ github.workspace }}/${{ inputs.dist-dir }}"
           ${{ inputs.check-external-links == 'true' && '--max-redirects 5' || '--offline' }}
+          ${{ inputs.lychee-exclude != '' && format('--exclude "{0}"', inputs.lychee-exclude) || '' }}
           "${{ inputs.dist-dir }}"
         fail: ${{ inputs.fail-on-error }}
+
+    - name: Run Lighthouse CI
+      if: ${{ (inputs.mode == 'static' || inputs.mode == 'both') && inputs.run-lighthouse == 'true' }}
+      shell: bash
+      run: |
+        CFG="${{ inputs.lighthouserc }}"
+        if [ -z "$CFG" ] || [ ! -f "$CFG" ]; then CFG="${{ github.action_path }}/templates/lighthouserc.json"; fi
+        npx --yes @lhci/cli@0.14.x autorun --config="$CFG" --collect.staticDistDir="${{ inputs.dist-dir }}"
+
+    - name: Run seo-gate-live HTTP audit
+      if: ${{ inputs.mode == 'live' || inputs.mode == 'both' }}
+      shell: bash
+      run: |
+        ARGS=()
+        if [ -n "${{ inputs.config }}" ] && [ -f "${{ inputs.config }}" ]; then ARGS+=(--config "${{ inputs.config }}"); fi
+        if [ -n "${{ inputs.site-url }}" ]; then ARGS+=(--site "${{ inputs.site-url }}"); fi
+        if [ "${{ inputs.strict }}" = "true" ]; then ARGS+=(--strict); fi
+        node "${{ github.action_path }}/bin/seo-gate-live.mjs" "${ARGS[@]}"

@@ -9,8 +9,16 @@
   "descriptionMin": 50,
   "descriptionMax": 170,
   "minWords": 40,
-  "ignorePaths": ["/404.html", "/404/", "/admin/", "/admin/index.html"],
+  "ignorePaths": ["/404.html", "/404/"],
   "noindexPaths": ["/embed/", "/admin/"],
   "ignoreLinkPrefixes": ["/api/", "/og/", "/uploads/", "/_astro/", "/_next/"],
-  "thinContentIgnorePaths": ["/embed/", "/verify/", "/404/"]
+  "thinContentIgnorePaths": ["/embed/", "/verify/", "/404/"],
+  "live": {
+    "checkUrls": ["/"],
+    "expectNoindexUrls": ["/embed/", "/admin/"],
+    "checkHttpsRedirect": true,
+    "checkWwwRedirect": true,
+    "checkSoft404": true,
+    "maxRedirects": 1
+  }
 }

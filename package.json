@@ -1,14 +1,16 @@
 {
   "name": "seo-kit",
-  "version": "1.0.0",
-  "description": "Universal SEO + GEO playbook for AI agents and zero-dependency static HTML Quality Gate",
+  "version": "2.0.0",
+  "description": "Universal SEO + GEO playbook, zero-dependency static & live HTTP Quality Gate (CLI + GitHub Action)",
   "type": "module",
   "bin": {
-    "seo-gate": "./bin/seo-gate.mjs"
+    "seo-gate": "./bin/seo-gate.mjs",
+    "seo-gate-live": "./bin/seo-gate-live.mjs"
   },
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "audit": "node bin/seo-gate.mjs"
+    "audit": "node bin/seo-gate.mjs",
+    "audit:live": "node bin/seo-gate-live.mjs"
   },
   "engines": {
     "node": ">=20.0.0"
